@@ -22,17 +22,16 @@ ON DUPLICATE KEY UPDATE name=VALUES(name), description=VALUES(description);
 -- --------------------------------------------------------------------
 -- 2. Demonstration Users
 -- Password for all accounts: Password@123
--- Pre-computed BCrypt hash (cost factor 12):
--- $2a$12$e8Uv7N5g8G05S7B2jBqG1O2h2bKz3Z9lQZ1h7kX3v1w2y3z4a5b6c (standard format)
--- Or generated BCrypt hash: $2a$12$K1H7Xp6Jj9zC6xN1g3yH7uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2
+-- Pre-computed BCrypt hash (cost factor 12) via PasswordUtil.hashPassword("Password@123"):
+-- $2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq
 -- --------------------------------------------------------------------
 INSERT INTO users (id, full_name, email, password_hash, phone, role) VALUES
-(1, 'System Administrator', 'admin@smartresolve.com', '$2a$12$r8Z8QZ1x9h6b7c5d4e3f2uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2e', '9876543210', 'ADMIN'),
-(2, 'Ramesh Kumar (Electrician)', 'tech1@smartresolve.com', '$2a$12$r8Z8QZ1x9h6b7c5d4e3f2uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2e', '9876543211', 'TECHNICIAN'),
-(3, 'Suresh Patel (Plumber)', 'tech2@smartresolve.com', '$2a$12$r8Z8QZ1x9h6b7c5d4e3f2uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2e', '9876543212', 'TECHNICIAN'),
-(4, 'Ananya Sharma (Student/Resident)', 'user@smartresolve.com', '$2a$12$r8Z8QZ1x9h6b7c5d4e3f2uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2e', '9876543213', 'USER'),
-(5, 'Rohit Verma (Hostel Resident)', 'rohit@smartresolve.com', '$2a$12$r8Z8QZ1x9h6b7c5d4e3f2uB8c5t4f3e2d1a0b9c8d7e6f5a4b3c2e', '9876543214', 'USER')
-ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), role=VALUES(role);
+(1, 'System Administrator', 'admin@smartresolve.com', '$2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq', '9876543210', 'ADMIN'),
+(2, 'Ramesh Kumar (Electrician)', 'tech1@smartresolve.com', '$2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq', '9876543211', 'TECHNICIAN'),
+(3, 'Suresh Patel (Plumber)', 'tech2@smartresolve.com', '$2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq', '9876543212', 'TECHNICIAN'),
+(4, 'Ananya Sharma (Student/Resident)', 'user@smartresolve.com', '$2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq', '9876543213', 'USER'),
+(5, 'Rohit Verma (Hostel Resident)', 'rohit@smartresolve.com', '$2a$12$U1CQVr.wIp.L4yippjleu..80Vyf8r.kmS4hZC1xNkEOQkzuuJqtq', '9876543214', 'USER')
+ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), password_hash=VALUES(password_hash), role=VALUES(role);
 
 -- --------------------------------------------------------------------
 -- 3. Sample Demonstration Complaints
