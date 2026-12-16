@@ -247,6 +247,7 @@
                                                 <div class="modal-dialog">
                                                     <div class="modal-content">
                                                         <form action="${pageContext.request.contextPath}/admin/complaints/assign" method="POST">
+                                                            <input type="hidden" name="csrfToken" value="${csrfToken}">
                                                             <input type="hidden" name="complaintId" value="<%= c.getId() %>">
                                                             <div class="modal-header">
                                                                 <h5 class="modal-title fw-bold">Assign Maintenance Staff</h5>

@@ -203,6 +203,7 @@
                         </div>
                         <hr class="my-3">
                         <form action="${pageContext.request.contextPath}/user/complaint/feedback" method="POST">
+                            <input type="hidden" name="csrfToken" value="${csrfToken}">
                             <input type="hidden" name="complaintId" value="<%= c.getId() %>">
 
                             <div class="mb-3">

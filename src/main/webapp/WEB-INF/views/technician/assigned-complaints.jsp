@@ -132,6 +132,7 @@
                                     <% if (c.isAssigned()) { %>
                                         <!-- Step 1: Start Work -->
                                         <form action="${pageContext.request.contextPath}/technician/status/update" method="POST" class="d-inline">
+                                            <input type="hidden" name="csrfToken" value="${csrfToken}">
                                             <input type="hidden" name="complaintId" value="<%= c.getId() %>">
                                             <input type="hidden" name="status" value="IN_PROGRESS">
                                             <input type="hidden" name="remarks" value="Technician commenced diagnostic and physical maintenance work.">
@@ -151,6 +152,7 @@
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
                                                     <form action="${pageContext.request.contextPath}/technician/status/update" method="POST">
+                                                        <input type="hidden" name="csrfToken" value="${csrfToken}">
                                                         <input type="hidden" name="complaintId" value="<%= c.getId() %>">
                                                         <input type="hidden" name="status" value="RESOLVED">
                                                         <div class="modal-header">

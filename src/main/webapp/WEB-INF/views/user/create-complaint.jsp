@@ -75,6 +75,7 @@
                     <% } %>
 
                     <form action="${pageContext.request.contextPath}/user/complaint/create" method="POST" id="complaintForm" novalidate>
+                        <input type="hidden" name="csrfToken" value="${csrfToken}">
 
                         <!-- Complaint Title -->
                         <div class="mb-3">
