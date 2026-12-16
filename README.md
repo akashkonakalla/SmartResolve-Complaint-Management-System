@@ -198,9 +198,9 @@ You can sign in immediately using pre-seeded test credentials:
 
 | Role | Email Address | Password | Intended Workflow |
 |---|---|---|---|
-| **Admin** | `admin@smartresolve.com` | `Admin@123` | Global KPI metrics, technician assignment, priority management |
-| **Technician** | `tech1@smartresolve.com` | `Tech@123` | Workbench inspection, progress updates, marking resolved |
-| **Resident/User** | `user@smartresolve.com` | `User@123` | Submitting requests, viewing timeline, rating completed work |
+| **Admin** | `admin@smartresolve.com` | `Password@123` | Global KPI metrics, technician assignment, priority management |
+| **Technician** | `tech1@smartresolve.com` | `Password@123` | Workbench inspection, progress updates, marking resolved |
+| **Resident/User** | `user@smartresolve.com` | `Password@123` | Submitting requests, viewing timeline, rating completed work |
 
 ---
 
