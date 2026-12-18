@@ -6,6 +6,7 @@ import com.smartresolve.dao.UserDAO;
 import com.smartresolve.model.Category;
 import com.smartresolve.model.Complaint;
 import com.smartresolve.model.User;
+import com.smartresolve.service.AuthService;
 import com.smartresolve.service.ComplaintService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,6 +16,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +29,14 @@ import java.util.logging.Logger;
  * system-wide complaint oversight, technician workload monitoring,
  * multi-criteria search, filtering, and technician dispatch/assignment.
  */
-@WebServlet(name = "AdminServlet", urlPatterns = {"/admin/dashboard", "/admin/complaints", "/admin/complaints/assign", "/admin/users"})
+@WebServlet(name = "AdminServlet", urlPatterns = {
+    "/admin/dashboard",
+    "/admin/complaints",
+    "/admin/complaints/assign",
+    "/admin/users",
+    "/admin/users/create",
+    "/admin/users/role"
+})
 public class AdminServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -36,6 +46,7 @@ public class AdminServlet extends HttpServlet {
     private CategoryDAO categoryDAO;
     private UserDAO userDAO;
     private ComplaintService complaintService;
+    private AuthService authService;
 
     @Override
     public void init() throws ServletException {
@@ -44,6 +55,7 @@ public class AdminServlet extends HttpServlet {
         this.categoryDAO = new CategoryDAO();
         this.userDAO = new UserDAO();
         this.complaintService = new ComplaintService();
+        this.authService = new AuthService();
     }
 
     @Override
@@ -70,6 +82,10 @@ public class AdminServlet extends HttpServlet {
 
         if ("/admin/complaints/assign".equals(path) || "assign".equals(request.getParameter("action"))) {
             handleAssignTechnician(request, response);
+        } else if ("/admin/users/create".equals(path)) {
+            handleCreateUser(request, response);
+        } else if ("/admin/users/role".equals(path)) {
+            handleUpdateUserRole(request, response);
         }
     }
 
@@ -172,10 +188,65 @@ public class AdminServlet extends HttpServlet {
         try {
             List<User> allUsers = userDAO.findAll();
             request.setAttribute("users", allUsers);
+
+            if ("true".equals(request.getParameter("created"))) {
+                request.setAttribute("successMessage", "New staff/user account created successfully.");
+            } else if ("true".equals(request.getParameter("roleUpdated"))) {
+                request.setAttribute("successMessage", "User role updated successfully.");
+            }
+            String error = request.getParameter("error");
+            if (error != null && !error.trim().isEmpty()) {
+                request.setAttribute("errorMessage", error);
+            }
+
             request.getRequestDispatcher("/WEB-INF/views/admin/users.jsp").forward(request, response);
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Failed to load user directory for admin", e);
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to load user directory.");
+        }
+    }
+
+    private void handleCreateUser(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+
+        String fullName = request.getParameter("fullName");
+        String email = request.getParameter("email");
+        String phone = request.getParameter("phone");
+        String password = request.getParameter("password");
+        String role = request.getParameter("role");
+
+        try {
+            User created = authService.createUserWithRole(fullName, email, phone, password, role);
+            LOGGER.info("Admin created account: " + created.getEmail() + " [Role: " + created.getRole() + "]");
+            response.sendRedirect(request.getContextPath() + "/admin/users?created=true");
+        } catch (IllegalArgumentException e) {
+            response.sendRedirect(request.getContextPath() + "/admin/users?error=" +
+                URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8));
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to create user/technician", e);
+            response.sendRedirect(request.getContextPath() + "/admin/users?error=" +
+                URLEncoder.encode("Database error while creating account.", StandardCharsets.UTF_8));
+        }
+    }
+
+    private void handleUpdateUserRole(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+
+        HttpSession session = request.getSession(false);
+        int adminId = (Integer) session.getAttribute("userId");
+
+        try {
+            int userId = Integer.parseInt(request.getParameter("userId"));
+            String newRole = request.getParameter("role");
+            authService.updateUserRole(userId, newRole, adminId);
+            response.sendRedirect(request.getContextPath() + "/admin/users?roleUpdated=true");
+        } catch (IllegalArgumentException e) {
+            response.sendRedirect(request.getContextPath() + "/admin/users?error=" +
+                URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to update user role", e);
+            response.sendRedirect(request.getContextPath() + "/admin/users?error=" +
+                URLEncoder.encode("Unable to update user role.", StandardCharsets.UTF_8));
         }
     }
 }
