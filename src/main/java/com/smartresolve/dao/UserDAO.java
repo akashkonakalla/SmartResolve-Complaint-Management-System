@@ -35,6 +35,9 @@ public class UserDAO {
     private static final String SQL_FIND_ALL = 
         "SELECT id, full_name, email, password_hash, phone, role, created_at FROM users ORDER BY created_at DESC";
 
+    private static final String SQL_UPDATE_ROLE = 
+        "UPDATE users SET role = ? WHERE id = ?";
+
     /**
      * Inserts a new user record into the database.
      * 
@@ -182,6 +185,22 @@ public class UserDAO {
             throw e;
         }
         return list;
+    }
+
+    /**
+     * Updates the role of an existing user (e.g., promoting USER to TECHNICIAN).
+     */
+    public boolean updateRole(int userId, String newRole) throws SQLException {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_ROLE)) {
+
+            ps.setString(1, newRole);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error updating role for user ID: " + userId, e);
+            throw e;
+        }
     }
 
     private User mapRowToUser(ResultSet rs) throws SQLException {
