@@ -84,6 +84,11 @@
                             <i class="bi bi-card-checklist me-1"></i>All Complaints
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
+                            <i class="bi bi-people me-1"></i>Users &amp; Technicians
+                        </a>
+                    </li>
                 </ul>
                 <div class="d-flex align-items-center">
                     <span class="text-white-50 small me-3">
