@@ -76,6 +76,60 @@ public class AuthService {
     }
 
     /**
+     * Creates a new user account with an explicit role (Admin-only operation).
+     */
+    public User createUserWithRole(String fullName, String email, String phone, String password, String role)
+            throws IllegalArgumentException, SQLException {
+
+        String sanitizedName = ValidationUtil.sanitize(fullName);
+        String sanitizedEmail = ValidationUtil.sanitize(email).toLowerCase();
+        String sanitizedPhone = ValidationUtil.sanitize(phone);
+        String cleanRole = role != null ? role.trim().toUpperCase() : "";
+
+        if (!ValidationUtil.isNotEmpty(sanitizedName)) {
+            throw new IllegalArgumentException("Full name is required.");
+        }
+        if (!ValidationUtil.isValidEmail(sanitizedEmail)) {
+            throw new IllegalArgumentException("Please provide a valid email address.");
+        }
+        if (sanitizedPhone != null && !sanitizedPhone.isEmpty() && !ValidationUtil.isValidPhone(sanitizedPhone)) {
+            throw new IllegalArgumentException("Please provide a valid phone number (7-15 digits).");
+        }
+        if (!ValidationUtil.isValidPassword(password)) {
+            throw new IllegalArgumentException("Password must be at least 6 characters long.");
+        }
+        if (!User.ROLE_USER.equals(cleanRole) && !User.ROLE_TECHNICIAN.equals(cleanRole) && !User.ROLE_ADMIN.equals(cleanRole)) {
+            throw new IllegalArgumentException("Invalid role selected.");
+        }
+        if (userDAO.emailExists(sanitizedEmail)) {
+            throw new IllegalArgumentException("An account with this email address already exists.");
+        }
+
+        String passwordHash = PasswordUtil.hashPassword(password);
+        User newUser = new User(sanitizedName, sanitizedEmail, passwordHash, sanitizedPhone, cleanRole);
+        int generatedId = userDAO.create(newUser);
+        newUser.setId(generatedId);
+
+        return newUser;
+    }
+
+    /**
+     * Updates an existing user's role (Admin-only operation).
+     */
+    public boolean updateUserRole(int targetUserId, String targetRole, int actingAdminId)
+            throws IllegalArgumentException, SQLException {
+
+        String cleanRole = targetRole != null ? targetRole.trim().toUpperCase() : "";
+        if (!User.ROLE_USER.equals(cleanRole) && !User.ROLE_TECHNICIAN.equals(cleanRole) && !User.ROLE_ADMIN.equals(cleanRole)) {
+            throw new IllegalArgumentException("Invalid role selected.");
+        }
+        if (targetUserId == actingAdminId && !User.ROLE_ADMIN.equals(cleanRole)) {
+            throw new IllegalArgumentException("You cannot remove your own Administrator role.");
+        }
+        return userDAO.updateRole(targetUserId, cleanRole);
+    }
+
+    /**
      * Authenticates a user against credentials stored in the database.
      * Uses constant-time BCrypt verification and throws a generic exception
      * to prevent username/email enumeration.
