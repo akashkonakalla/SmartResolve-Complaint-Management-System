@@ -168,12 +168,7 @@ mysql -u root -p < database/seed.sql
 ```
 
 ### 2. Configure Database Connection
-Review your local credentials in `src/main/java/com/smartresolve/util/DBConnection.java`:
-```java
-private static final String URL      = "jdbc:mysql://localhost:3306/smartresolve_db";
-private static final String USER     = "root";
-private static final String PASSWORD = "your_mysql_password";
-```
+Set `DB_PASSWORD` in the Tomcat process environment. For Eclipse launch settings and other database options, see the [database setup guide](docs/setup-guide.md#step-4--configure-database-connection).
 
 ### 3. Add Required Libraries to `WEB-INF/lib`
 Place the following runtime JARs in `src/main/webapp/WEB-INF/lib/`:
