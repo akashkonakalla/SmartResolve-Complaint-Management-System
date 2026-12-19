@@ -90,7 +90,7 @@ public final class DBConnection {
         try {
             return DriverManager.getConnection(jdbcUrl, dbUser, dbPassword);
         } catch (SQLException e) {
-            LOGGER.log(Level.SEVERE, "Unable to establish MySQL connection to: " + jdbcUrl, e);
+            LOGGER.log(Level.SEVERE, "Unable to establish MySQL connection (SQLState: {0}).", e.getSQLState());
             throw e;
         }
     }
@@ -104,7 +104,7 @@ public final class DBConnection {
         try (Connection conn = getConnection()) {
             return conn != null && !conn.isClosed();
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Database health-check failed: " + e.getMessage());
+            LOGGER.warning("Database health-check failed.");
             return false;
         }
     }
