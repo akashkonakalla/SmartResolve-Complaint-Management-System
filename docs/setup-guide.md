@@ -49,15 +49,14 @@ SOURCE /path/to/SmartResolve/database/seed.sql;
 
 ## Step 4 — Configure Database Connection
 
-Edit `src/main/java/com/smartresolve/util/DBConnection.java`:
+Set `DB_PASSWORD` in the environment of the Tomcat process. In Eclipse, open the
+Tomcat launch configuration and add it on the **Environment** tab.
 
-```java
-private static final String DB_URL = "jdbc:mysql://localhost:3306/smartresolve_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-private static final String DB_USER = "your_mysql_user";
-private static final String DB_PASSWORD = "your_mysql_password";
-```
-
-> ⚠️ Do not commit credentials. Rotate them before pushing.
+The default connection uses `root@localhost:3306/smartresolve_db`. Set `DB_USER`,
+`DB_HOST`, `DB_PORT`, or `DB_NAME` to override those defaults. Set `DB_URL` to
+supply a complete JDBC URL. Java system properties with the same names are also
+supported. An explicitly set `DB_PASSWORD` environment variable takes precedence
+over the system property, including when its value is empty.
 
 ## Step 5 — Run on Tomcat
 
