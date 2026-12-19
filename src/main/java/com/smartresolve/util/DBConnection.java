@@ -24,7 +24,6 @@ public final class DBConnection {
     private static final String DEFAULT_PORT = "3306";
     private static final String DEFAULT_DB = "smartresolve_db";
     private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "";
 
     private static String jdbcUrl;
     private static String dbUser;
@@ -55,7 +54,11 @@ public final class DBConnection {
         String database = getEnvOrDefault("DB_NAME", DEFAULT_DB);
 
         dbUser = getEnvOrDefault("DB_USER", DEFAULT_USER);
-        dbPassword = getEnvOrDefault("DB_PASSWORD", DEFAULT_PASSWORD);
+        // Preserve whitespace because it may be part of the password.
+        dbPassword = System.getenv("DB_PASSWORD");
+        if (dbPassword == null) {
+            dbPassword = System.getProperty("DB_PASSWORD", "");
+        }
 
         String customUrl = getEnvOrDefault("DB_URL", null);
         if (customUrl != null && !customUrl.trim().isEmpty()) {
