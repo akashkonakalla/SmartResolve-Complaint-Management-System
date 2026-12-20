@@ -122,6 +122,10 @@ public class ComplaintService {
                                         String updaterRole, String remarks) 
             throws IllegalArgumentException, SQLException {
 
+        if (!ValidationUtil.isNotEmpty(targetStatus)) {
+            throw new IllegalArgumentException("Complaint status is required.");
+        }
+
         Complaint complaint = complaintDAO.findById(complaintId);
         if (complaint == null) {
             throw new IllegalArgumentException("Complaint record not found.");
