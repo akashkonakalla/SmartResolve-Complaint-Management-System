@@ -1,6 +1,15 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
 <%@ page import="com.smartresolve.model.User" %>
+<%!
+    private static String escapeHtml(String value) {
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\"", "&quot;")
+                    .replace("'", "&#39;");
+    }
+%>
 <%
     @SuppressWarnings("unchecked")
     List<User> users = (List<User>) request.getAttribute("users");
@@ -55,7 +64,7 @@
                 </ul>
                 <div class="d-flex align-items-center">
                     <span class="text-white-50 small me-3">
-                        <i class="bi bi-person-fill-gear me-1"></i><%= adminName != null ? adminName : "Admin" %>
+                        <i class="bi bi-person-fill-gear me-1"></i><%= escapeHtml(adminName != null ? adminName : "Admin") %>
                     </span>
                     <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline-light btn-sm">
                         <i class="bi bi-box-arrow-right me-1"></i>Logout
@@ -79,14 +88,14 @@
 
         <% if (successMessage != null) { %>
             <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i><%= successMessage %>
+                <i class="bi bi-check-circle-fill me-2"></i><%= escapeHtml(successMessage) %>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <% } %>
 
         <% if (errorMessage != null) { %>
             <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i><%= errorMessage %>
+                <i class="bi bi-exclamation-triangle-fill me-2"></i><%= escapeHtml(errorMessage) %>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <% } %>
@@ -115,9 +124,9 @@
                             <% for (User u : users) { %>
                                 <tr>
                                     <td class="ps-4 text-muted fw-semibold">#<%= u.getId() %></td>
-                                    <td class="fw-semibold"><%= u.getFullName() %></td>
-                                    <td><%= u.getEmail() %></td>
-                                    <td><%= u.getPhone() != null && !u.getPhone().isEmpty() ? u.getPhone() : "-" %></td>
+                                    <td class="fw-semibold"><%= escapeHtml(u.getFullName()) %></td>
+                                    <td><%= escapeHtml(u.getEmail()) %></td>
+                                    <td><%= escapeHtml(u.getPhone() != null && !u.getPhone().isEmpty() ? u.getPhone() : "-") %></td>
                                     <td>
                                         <% if (u.isAdmin()) { %>
                                             <span class="badge bg-danger">ADMIN</span>
