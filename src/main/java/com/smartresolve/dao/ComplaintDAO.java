@@ -29,7 +29,8 @@ public class ComplaintDAO {
         "VALUES (?, ?, ?, ?, ?)";
 
     private static final String SQL_ASSIGN = 
-        "UPDATE complaints SET assigned_to = ?, status = 'ASSIGNED', updated_at = NOW() WHERE id = ?";
+        "UPDATE complaints SET assigned_to = ?, status = 'ASSIGNED', updated_at = NOW() WHERE id = ? "
+        + "AND status NOT IN ('RESOLVED', 'CLOSED')";
 
     private static final String SQL_UPDATE_STATUS_GENERIC = 
         "UPDATE complaints SET status = ?, updated_at = NOW() WHERE id = ?";
