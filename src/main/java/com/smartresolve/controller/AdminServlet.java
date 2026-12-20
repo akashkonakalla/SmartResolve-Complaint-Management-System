@@ -238,7 +238,9 @@ public class AdminServlet extends HttpServlet {
         try {
             int userId = Integer.parseInt(request.getParameter("userId"));
             String newRole = request.getParameter("role");
-            authService.updateUserRole(userId, newRole, adminId);
+            if (!authService.updateUserRole(userId, newRole, adminId)) {
+                throw new IllegalArgumentException("User not found.");
+            }
             response.sendRedirect(request.getContextPath() + "/admin/users?roleUpdated=true");
         } catch (IllegalArgumentException e) {
             response.sendRedirect(request.getContextPath() + "/admin/users?error=" +
